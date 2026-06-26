@@ -1,0 +1,9 @@
+.DS_Store
+._*
+.git
+.gitignore
+data
+runtime-state.json
+render.yaml
+RENDER_ENV_CHECKLIST.md
+node_modules

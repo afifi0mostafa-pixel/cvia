@@ -1,0 +1,151 @@
+{
+  "name": "Mark Career Engine - Pilot Workflow Design",
+  "version": "0.2.0",
+  "outbound_mode_default": "draft_only",
+  "nodes": [
+    {
+      "id": "manual_trigger",
+      "type": "Manual Trigger",
+      "purpose": "Start a controlled pilot run."
+    },
+    {
+      "id": "load_candidate_brain",
+      "type": "Function",
+      "purpose": "Return the canonical candidate_profile object."
+    },
+    {
+      "id": "ingest_jobs",
+      "type": "Search / CSV / Form / Webhook Input",
+      "purpose": "Search controlled sources and accept manual links, pasted job descriptions, or CSV rows."
+    },
+    {
+      "id": "normalize_jobs",
+      "type": "Function",
+      "purpose": "Clean fields, normalize booleans, strip noisy text, compute dedupe_hash."
+    },
+    {
+      "id": "dedupe_jobs",
+      "type": "Function",
+      "purpose": "Drop duplicate URL or company-title-location hashes."
+    },
+    {
+      "id": "persist_raw_jobs",
+      "type": "Google Sheets / Airtable / Supabase",
+      "purpose": "Write jobs_raw records."
+    },
+    {
+      "id": "score_jobs",
+      "type": "Function or LLM",
+      "purpose": "Return jobs_scored payload using explainable 100-point scoring."
+    },
+    {
+      "id": "decision_router",
+      "type": "Switch",
+      "purpose": "Route APPLY_NOW, REVIEW, and SKIP."
+    },
+    {
+      "id": "automation_policy_gate",
+      "type": "Function",
+      "purpose": "Convert decisions into bounded outcomes: AUTO_DRAFT_READY, APPROVAL_QUEUE, REVIEW_QUEUE, or AUTO_SKIPPED."
+    },
+    {
+      "id": "generate_outreach_drafts",
+      "type": "Function or LLM",
+      "purpose": "Generate recruiter email, short note, and optional cover intro for qualified jobs."
+    },
+    {
+      "id": "persist_scored_outputs",
+      "type": "Google Sheets / Airtable / Supabase",
+      "purpose": "Write jobs_scored records and draft artifacts."
+    },
+    {
+      "id": "build_dashboard_summary",
+      "type": "Function or LLM",
+      "purpose": "Create the run digest for Mark."
+    },
+    {
+      "id": "dashboard_delivery",
+      "type": "Email Draft / Local Dashboard",
+      "purpose": "Draft or display dashboard summary. Do not send external email unless outbound mode is approved."
+    },
+    {
+      "id": "agent_send_review",
+      "type": "Function",
+      "purpose": "Review eligible materials, queue safe packages for human approval, and block unsafe drafts."
+    },
+    {
+      "id": "gmail_compose_draft",
+      "type": "Gmail Compose URL / Gmail Draft",
+      "purpose": "Open a prefilled Gmail compose window for approved packages when the connector mode allows it."
+    },
+    {
+      "id": "gmail_live_send",
+      "type": "Gmail API Send",
+      "purpose": "Send approved outreach through Gmail API after explicit human approval."
+    },
+    {
+      "id": "inbound_feedback_sync",
+      "type": "Gmail Labels / Webhook / Manual Update",
+      "purpose": "Capture reply outcomes, follow-up status, and feedback after outreach is sent or opened."
+    },
+    {
+      "id": "reply_priority_hierarchy",
+      "type": "Function",
+      "purpose": "Rank replies by urgency: interview, positive interest, needs info, out of office, no reply, rejection."
+    },
+    {
+      "id": "human_approval_gate",
+      "type": "Form / Slack Approval / Manual Trigger",
+      "purpose": "Require a per-job explicit approve or reject decision before any connector can create a send-ready action."
+    },
+    {
+      "id": "activity_and_run_logging",
+      "type": "Google Sheets / Airtable / Supabase",
+      "purpose": "Write activity_log and run_log rows."
+    }
+  ],
+  "connections": [
+    ["manual_trigger", "load_candidate_brain"],
+    ["load_candidate_brain", "ingest_jobs"],
+    ["ingest_jobs", "normalize_jobs"],
+    ["normalize_jobs", "dedupe_jobs"],
+    ["dedupe_jobs", "persist_raw_jobs"],
+    ["persist_raw_jobs", "score_jobs"],
+    ["score_jobs", "decision_router"],
+    ["decision_router", "automation_policy_gate"],
+    ["automation_policy_gate", "generate_outreach_drafts"],
+    ["automation_policy_gate", "persist_scored_outputs"],
+    ["generate_outreach_drafts", "persist_scored_outputs"],
+    ["persist_scored_outputs", "build_dashboard_summary"],
+    ["build_dashboard_summary", "dashboard_delivery"],
+    ["dashboard_delivery", "agent_send_review"],
+    ["agent_send_review", "gmail_compose_draft"],
+    ["agent_send_review", "gmail_live_send"],
+    ["gmail_compose_draft", "inbound_feedback_sync"],
+    ["gmail_live_send", "inbound_feedback_sync"],
+    ["inbound_feedback_sync", "reply_priority_hierarchy"],
+    ["agent_send_review", "human_approval_gate"],
+    ["human_approval_gate", "activity_and_run_logging"],
+    ["dashboard_delivery", "activity_and_run_logging"]
+  ],
+  "environment_variables": [
+    "MCE_OUTBOUND_MODE=human_approval_required",
+    "MCE_STORAGE_PROVIDER=local|google_sheets|airtable|supabase",
+    "MCE_SEND_CONNECTOR=disabled|mailto|gmail_draft|gmail_api|email_provider",
+    "MCE_ALLOW_LIVE_SEND=true|false",
+    "MCE_DASHBOARD_EMAIL_TO=markantony03@icloud.com",
+    "MCE_FEEDBACK_SOURCE=gmail_labels|manual|webhook",
+    "MCE_GMAIL_ACCESS_TOKEN=optional_direct_token",
+    "MCE_GMAIL_REFRESH_TOKEN=optional_refresh_token",
+    "MCE_GMAIL_CLIENT_ID=optional_client_id",
+    "MCE_GMAIL_CLIENT_SECRET=optional_client_secret",
+    "MCE_GMAIL_SENDER_EMAIL=sender@example.com",
+    "OPENAI_API_KEY=optional_for_future_llm_nodes"
+  ],
+  "approval_controls": {
+    "draft_only": "Generate dashboard and outreach drafts only.",
+    "human_approval": "Queue drafts for review; require an explicit per-job approve or reject decision before creating a send-ready action.",
+    "send_enabled": "Allowed only after explicit connector configuration, per-run approval, and recorded per-job approval.",
+    "feedback_sync": "Reply tracking is read-only until a Gmail label sync, webhook, or manual feedback step is configured."
+  }
+}

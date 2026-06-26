@@ -1,0 +1,277 @@
+{
+  "candidate_profile": {
+    "required": [
+      "candidate_id",
+      "full_name",
+      "email",
+      "target_location",
+      "citizenship",
+      "education",
+      "target_roles",
+      "target_locations",
+      "skills",
+      "application_rules",
+      "cv_variants"
+    ],
+    "schema": {
+      "candidate_id": "string",
+      "full_name": "string",
+      "email": "string",
+      "phone": "string",
+      "linkedin": "string",
+      "target_location": {
+        "city": "string",
+        "state": "string",
+        "country": "string"
+      },
+      "citizenship": {
+        "country": "string",
+        "work_authorization": "string"
+      },
+      "education": {
+        "university": "string",
+        "major": "string",
+        "graduation_year": "number",
+        "gpa": "number"
+      },
+      "target_roles": "string[]",
+      "target_locations": "string[]",
+      "skills": "string[]",
+      "application_rules": {
+        "prefer_internships": "boolean",
+        "prefer_entry_level": "boolean",
+        "avoid_senior_roles": "boolean",
+        "avoid_roles_requiring_3_plus_years_experience": "boolean",
+        "prefer_us_roles": "boolean"
+      },
+      "cv_variants": "string[]"
+    }
+  },
+  "jobs_raw": {
+    "required": [
+      "job_id",
+      "source",
+      "job_title",
+      "company",
+      "location",
+      "raw_job_description",
+      "ingest_timestamp",
+      "dedupe_hash"
+    ],
+    "schema": {
+      "job_id": "string",
+      "source": "string",
+      "source_type": "manual_seed | pasted | csv | job_board | career_page",
+      "job_title": "string",
+      "company": "string",
+      "location": "string",
+      "url": "string",
+      "posted_date": "string",
+      "employment_type": "string",
+      "remote_flag": "boolean",
+      "easy_apply_flag": "boolean",
+      "raw_job_description": "string",
+      "raw_requirements": "string",
+      "ingest_timestamp": "ISO datetime string",
+      "dedupe_hash": "string"
+    }
+  },
+  "jobs_scored": {
+    "required": [
+      "job_id",
+      "candidate_id",
+      "fit_score",
+      "decision",
+      "confidence",
+      "reasons_to_apply",
+      "recommended_cv",
+      "final_status",
+      "scored_timestamp"
+    ],
+    "schema": {
+      "job_id": "string",
+      "candidate_id": "string",
+      "fit_score": "number 0-100",
+      "decision": "APPLY_NOW | REVIEW | SKIP",
+      "confidence": "high | medium | low",
+      "role_category": "string",
+      "seniority_detected": "string",
+      "location_fit": "string",
+      "skill_fit": "string",
+      "education_fit": "string",
+      "experience_fit": "string",
+      "visa_risk": "string",
+      "reasons_to_apply": "string[]",
+      "reasons_to_skip": "string[]",
+      "missing_requirements": "string[]",
+      "recommended_cv": "general_analyst_cv | data_analyst_cv | operations_admin_cv",
+      "recommended_outreach_type": "string",
+      "recommended_subject_line": "string",
+      "draft_email_body": "string",
+      "draft_short_note": "string",
+      "final_status": "drafted_not_sent | reviewed | skipped | sent_after_approval",
+      "delivery_status": "string",
+      "provider_message_id": "string",
+      "provider_thread_id": "string",
+      "provider_web_url": "string",
+      "reply_status": "string",
+      "reply_priority": "number",
+      "reply_next_action": "string",
+      "scored_timestamp": "ISO datetime string"
+    }
+  },
+  "activity_log": {
+    "schema": {
+      "log_id": "string",
+      "timestamp": "ISO datetime string",
+      "run_id": "string",
+      "job_id": "string",
+      "action_type": "string",
+      "action_status": "string",
+      "notes": "string",
+      "recipient": "string",
+      "follow_up_due_date": "string",
+      "actor": "string"
+    }
+  },
+  "run_log": {
+    "schema": {
+      "run_id": "string",
+      "run_timestamp": "ISO datetime string",
+      "jobs_ingested": "number",
+      "jobs_scored": "number",
+      "apply_now_count": "number",
+      "review_count": "number",
+      "skip_count": "number",
+      "dashboard_email_status": "string",
+      "errors_count": "number",
+      "notes": "string"
+    }
+  },
+  "automation_log": {
+    "schema": {
+      "log_id": "string",
+      "timestamp": "ISO datetime string",
+      "stage": "search | normalize | dedupe | score | queue_application_draft | queue_review | skip",
+      "outcome": "AUTO_DRAFT_READY | APPROVAL_QUEUE | REVIEW_QUEUE | AUTO_SKIPPED",
+      "job_id": "string",
+      "job_title": "string",
+      "company": "string",
+      "reason": "string",
+      "action_policy": "draft_only | human_approval",
+      "score": "number"
+    }
+  },
+  "automation_criteria": {
+    "schema": {
+      "sourceMode": "pilot_seed | local_pool | mixed",
+      "maxJobs": "number",
+      "applyThreshold": "number",
+      "reviewThreshold": "number",
+      "searchFocus": "string",
+      "actionPolicy": "draft_only | human_approval"
+    }
+  },
+  "action_packages": {
+    "required": [
+      "action_id",
+      "job_id",
+      "company",
+      "role",
+      "score",
+      "decision",
+      "action_type",
+      "draft_status",
+      "materials_status",
+      "approval_status",
+      "send_status",
+      "created_at",
+      "updated_at",
+      "next_recommended_operator_action"
+    ],
+    "schema": {
+      "action_id": "string",
+      "cycle_id": "string",
+      "job_id": "string",
+      "company": "string",
+      "role": "string",
+      "score": "number 0-100",
+      "decision": "APPLY_NOW | REVIEW",
+      "action_type": "outreach email | manual application | follow-up | referral ask",
+      "draft_status": "READY | MISSING | NOT_REQUIRED",
+      "materials_status": "COMPLETE | BLOCKED",
+      "approval_status": "NEEDS_AGENT_REVIEW | READY_FOR_REVIEW | APPROVED | REJECTED | BLOCKED_MISSING_MATERIALS | BLOCKED_BY_OPERATOR",
+      "send_status": "NOT_READY | SAFE_LEDGER_READY | LIVE_SENT | LIVE_FAILED",
+      "created_at": "ISO datetime string",
+      "updated_at": "ISO datetime string",
+      "block_reason": "string",
+      "next_recommended_operator_action": "string",
+      "material_checks": "array",
+      "draft_subject": "string",
+      "draft_body": "string",
+      "job_url": "string",
+      "recommended_cv": "string",
+      "recruiter_contact": "string",
+      "delivery_status": "string",
+      "provider_name": "string",
+      "provider_message_id": "string",
+      "provider_thread_id": "string",
+      "provider_web_url": "string",
+      "reply_status": "string",
+      "reply_priority": "number",
+      "reply_next_operator_action": "string",
+      "reply_summary": "string",
+      "last_reply_at": "ISO datetime string"
+    }
+  },
+      "send_log": {
+    "schema": {
+      "log_id": "string",
+      "timestamp": "ISO datetime string",
+      "outcome": "AGENT_APPROVAL_PENDING | AGENT_BLOCKED_NEEDS_FIX | AGENT_PACKAGE_REVIEW_COMPLETE | HUMAN_APPROVED_SEND_READY | HUMAN_APPROVED_MAILTO_READY | HUMAN_APPROVED_GMAIL_READY | HUMAN_APPROVED_GMAIL_SENT | HUMAN_APPROVED_GMAIL_FAILED | HUMAN_REJECTED | REPLY_SYNC_*",
+      "job_id": "string",
+      "job_title": "string",
+      "company": "string",
+      "score": "number",
+      "materials": "string",
+      "action_detail": "string",
+      "recipient": "string",
+      "mailto_url": "string",
+      "draft_url": "string",
+      "web_url": "string",
+      "message_id": "string",
+      "thread_id": "string",
+      "draft_provider": "safe_ledger | mailto_ready | gmail_draft",
+      "send_mode": "safe_ledger | mailto_ready | gmail_draft | gmail_send | reply_sync",
+      "approval_status": "PENDING | APPROVED | REJECTED | BLOCKED | RECORDED",
+      "approval_timestamp": "ISO datetime string",
+      "approved_by": "string",
+      "delivery_status": "string",
+      "reply_status": "string",
+      "reply_priority": "number",
+      "reply_next_action": "string"
+    }
+  },
+  "send_criteria": {
+    "schema": {
+      "sendRule": "agent_approved_apply_now | agent_approved_review_plus",
+      "sendThreshold": "number",
+      "sendMode": "safe_ledger | mailto_ready | gmail_draft | gmail_send"
+    }
+  },
+  "reply_sync_state": {
+    "schema": {
+      "synced_at": "ISO datetime string",
+      "tracked": "number",
+      "summary": "string",
+      "replies": "array"
+    }
+  },
+  "reply_hierarchy": {
+    "schema": {
+      "reply_status": "string",
+      "priority": "number",
+      "next_action": "string"
+    }
+  }
+}

@@ -1,0 +1,32 @@
+services:
+  - type: web
+    name: mark-career-engine
+    env: node
+    plan: starter
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
+    autoDeploy: true
+    disk:
+      name: mce-runtime-data
+      mountPath: /opt/render/project/src/data
+      sizeGB: 1
+    envVars:
+      - key: HOST
+        value: 0.0.0.0
+      - key: MCE_SEND_CONNECTOR
+        value: disabled
+      - key: MCE_ALLOW_LIVE_SEND
+        value: "false"
+      - key: MCE_FEEDBACK_SOURCE
+        value: gmail_labels
+      - key: MCE_GMAIL_SENDER_EMAIL
+        sync: false
+      - key: MCE_GMAIL_ACCESS_TOKEN
+        sync: false
+      - key: MCE_GMAIL_REFRESH_TOKEN
+        sync: false
+      - key: MCE_GMAIL_CLIENT_ID
+        sync: false
+      - key: MCE_GMAIL_CLIENT_SECRET
+        sync: false
